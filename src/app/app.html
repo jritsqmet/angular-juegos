@@ -3,58 +3,53 @@
 
   <!-- Formulario -->
   <form (ngSubmit)="guardar()" #formulario="ngForm" class="formulario">
-    <input type="text" [(ngModel)]="videojuegoActual.nombre" name="nombre" placeholder="Nombre del juego" required
-      minlength="2" maxlength="50">
-
+    <input type="text" [(ngModel)]="videojuegoActual.nombre" name="nombre" placeholder="Nombre del juego" required minlength="2" maxlength="50">
     <input type="text" [(ngModel)]="videojuegoActual.genero" name="genero" placeholder="Género" required maxlength="30">
+    <input type="number" [(ngModel)]="videojuegoActual.anio" name="año" min="1970" max="2030" placeholder="Año" required>
 
-    <input type="number" [(ngModel)]="videojuegoActual.anio" name="año" min="1970" max="2030" required>
+    <div class="form-actions">
+      <button type="submit" [disabled]="!formulario.valid">
+        {{ modoEdicion ? '⚡ Actualizar' : '➕ Agregar' }}
+      </button>
 
-    <button type="submit" [disabled]="!formulario.valid">
-      {{ modoEdicion ? 'Actualizar' : 'Agregar' }}
-    </button>
-
-    @if(modoEdicion){
-      <button type="button" (click)="cancelarEdicion()">Cancelar</button>
-    }
-
-    
+      @if(modoEdicion){
+        <button type="button" (click)="cancelarEdicion()">❌ Cancelar</button>
+      }
+    </div>
   </form>
 
   <!-- Carga o error -->
-  @if ( cargando) {
-  <div class="estado">Cargando juegos...</div>
-
+  @if (cargando) {
+    <div class="estado loading">⏳ Cargando juegos...</div>
   }
   @if(error){
-  <div class="estado error">Error al cargar los juegos: {{ error }}</div>
+    <div class="estado error">⚠️ Error al cargar los juegos: {{ error }}</div>
   }
 
   <!-- Lista -->
   @if(!cargando && !error){
-  <div class="lista">
-    <h2>Lista de Videojuegos ({{ videojuegos.length }})</h2>
-    @if(videojuegos.length === 0){
-    <div class="estado">
-      No hay videojuegos aún. ¡Agrega uno!
-    </div>
-    }
+    <div class="lista">
+      <h2>🏆 Lista de Videojuegos ({{ videojuegos.length }})</h2>
+      @if(videojuegos.length === 0){
+        <div class="estado">
+          No hay videojuegos aún. ¡Agrega uno para empezar la partida!
+        </div>
+      }
+      
+      <!-- ⚠️ He añadido el div .item aquí para estructurar las tarjetas -->
+      @for (v of videojuegos; track v.id) {
+        <div class="item">
+          <div class="info">
+            <strong>{{ v.nombre }}</strong> 
+            <span class="tag">{{ v.genero }}</span> 
+            <span class="year">{{ v.anio }}</span>
+          </div>
+          <div class="acciones">
+            <button (click)="editar(v)" class="btn-edit">✏️ Editar</button>
+            <button (click)="eliminar(v.id!)" class="btn-delete">🗑️ Eliminar</button>
+          </div>
+        </div>
+      }
     </div>
   }
-
-  
-
-    @for (v of videojuegos; track v) {
-
-    <div class="info">
-      <strong>{{ v.nombre }}</strong> | {{ v.genero }} | {{ v.anio }}
-    </div>
-    <div class="acciones">
-      <button (click)="editar(v)" class="btn-edit">✏️ Editar</button>
-      <button (click)="eliminar(v.id!)" class="btn-delete">🗑️ Eliminar</button>
-
-    </div>
-    }
-
-
 </div>
